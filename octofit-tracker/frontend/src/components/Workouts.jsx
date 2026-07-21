@@ -9,7 +9,11 @@ export default function Workouts() {
   useEffect(() => {
     async function loadWorkouts() {
       try {
-        const response = await fetch(getApiUrl('/api/workouts/'));
+        const codespaceName = import.meta.env.VITE_CODESPACE_NAME?.trim();
+        const apiUrl = codespaceName
+          ? `https://${codespaceName}-8000.app.github.dev/api/workouts/`
+          : getApiUrl('/api/workouts/');
+        const response = await fetch(apiUrl);
         if (!response.ok) {
           throw new Error('Unable to load workouts');
         }

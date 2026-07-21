@@ -9,7 +9,11 @@ export default function Users() {
   useEffect(() => {
     async function loadUsers() {
       try {
-        const response = await fetch(getApiUrl('/api/users/'));
+        const codespaceName = import.meta.env.VITE_CODESPACE_NAME?.trim();
+        const apiUrl = codespaceName
+          ? `https://${codespaceName}-8000.app.github.dev/api/users/`
+          : getApiUrl('/api/users/');
+        const response = await fetch(apiUrl);
         if (!response.ok) {
           throw new Error('Unable to load users');
         }

@@ -9,7 +9,11 @@ export default function Teams() {
   useEffect(() => {
     async function loadTeams() {
       try {
-        const response = await fetch(getApiUrl('/api/teams/'));
+        const codespaceName = import.meta.env.VITE_CODESPACE_NAME?.trim();
+        const apiUrl = codespaceName
+          ? `https://${codespaceName}-8000.app.github.dev/api/teams/`
+          : getApiUrl('/api/teams/');
+        const response = await fetch(apiUrl);
         if (!response.ok) {
           throw new Error('Unable to load teams');
         }
