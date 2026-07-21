@@ -11,15 +11,20 @@ const routes_1 = __importDefault(require("./routes"));
 dotenv_1.default.config();
 const app = (0, express_1.default)();
 const port = Number(process.env.PORT || 8000);
+const codespaceName = process.env.CODESPACE_NAME?.trim();
+const apiBaseUrl = codespaceName
+    ? `https://${codespaceName}-8000.app.github.dev`
+    : 'http://localhost:8000';
 app.use((0, cors_1.default)());
 app.use(express_1.default.json());
 app.use(routes_1.default);
 app.get('/', (_req, res) => {
-    res.json({ status: 'ok', service: 'octofit-backend', route: 'root' });
+    res.json({ status: 'ok', service: 'octofit-backend', route: 'root', apiBaseUrl });
 });
 app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', service: 'octofit-backend' });
+    res.json({ status: 'ok', service: 'octofit-backend', apiBaseUrl });
 });
 app.listen(port, () => {
     console.log(`OctoFit backend listening on port ${port}`);
+    console.log(`API base URL: ${apiBaseUrl}`);
 });
