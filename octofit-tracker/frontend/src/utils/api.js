@@ -1,11 +1,27 @@
 export function getApiBaseUrl() {
-  const codespaceName = import.meta.env.VITE_CODESPACE_NAME?.trim();
-  return codespaceName
-    ? `https://${codespaceName}-8000.app.github.dev`
-    : 'http://localhost:8000';
+  const env = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env : {};
+  const processEnv = typeof process !== 'undefined' && process.env ? process.env : {};
+  const codespaceName = (env.VITE_CODESPACE_NAME ?? processEnv.VITE_CODESPACE_NAME ?? '')
+    .toString()
+    .trim();
+
+  if (codespaceName) {
+    return `https://${codespaceName}-8000.app.github.dev`;
+  }
+
+  if (typeof window !== 'undefined' && window.location?.hostname) {
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+      return 'http://localhost:8000';
+    }
+
+    return '';
+  }
+
+  return 'http://localhost:8000';
 }
 
 export function getApiUrl(path) {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
-  return `${getApiBaseUrl()}${normalizedPath}`;
+  const baseUrl = getApiBaseUrl();
+  return baseUrl ? `${baseUrl}${normalizedPath}` : normalizedPath;
 }
