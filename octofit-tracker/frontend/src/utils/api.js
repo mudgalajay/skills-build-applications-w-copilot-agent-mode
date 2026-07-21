@@ -36,6 +36,11 @@ export function getApiBaseUrl() {
 
 export function getApiUrl(path) {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+
+  if (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.DEV) {
+    return normalizedPath;
+  }
+
   const baseUrl = getApiBaseUrl();
   return baseUrl ? `${baseUrl}${normalizedPath}` : normalizedPath;
 }
