@@ -1,3 +1,12 @@
+function getCodespaceNameFromHostname(hostname) {
+  if (!hostname) {
+    return '';
+  }
+
+  const match = hostname.match(/^([a-z0-9-]+)-(5173|8000)\.app\.github\.dev$/i);
+  return match ? match[1] : '';
+}
+
 export function getApiBaseUrl() {
   const env = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env : {};
   const processEnv = typeof process !== 'undefined' && process.env ? process.env : {};
@@ -10,6 +19,11 @@ export function getApiBaseUrl() {
   }
 
   if (typeof window !== 'undefined' && window.location?.hostname) {
+    const inferredCodespaceName = getCodespaceNameFromHostname(window.location.hostname);
+    if (inferredCodespaceName) {
+      return `https://${inferredCodespaceName}-8000.app.github.dev`;
+    }
+
     if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
       return 'http://localhost:8000';
     }
